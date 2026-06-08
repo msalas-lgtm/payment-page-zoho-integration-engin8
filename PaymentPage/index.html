@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Creative Services Checkout — Engin8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink:    { 950: '#01060f', 900: '#060f24', 850: '#07122e', 800: '#0b1a2e', 700: '#0b1c47' },
+          teal:   { 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2' },
+          gold:   { 200: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<script src="config.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: #01060f;
+    color: #f1f5f9;
+  }
+  ::selection { background: rgba(251,191,36,0.32); color: #fff; }
+
+  .bg-cosmic {
+    background:
+      radial-gradient(ellipse 100% 70% at 50% -10%, rgba(6,182,212,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 92% 110%, rgba(251,191,36,0.12) 0%, transparent 55%),
+      linear-gradient(168deg, #060f24 0%, #0b1c47 45%, #07122e 100%);
+    position: relative;
+  }
+  .bg-cosmic::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-cosmic > * { position: relative; z-index: 1; }
+
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.32);
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+  .eyebrow::before { content: ''; display: block; width: 28px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #0d1844; font-weight: 800; letter-spacing: 0.02em;
+    box-shadow: 0 8px 28px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: transform .25s cubic-bezier(0.16,1,0.3,1), box-shadow .25s ease;
+  }
+  .btn-gold:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 36px rgba(251,191,36,0.5), inset 0 1px 0 rgba(255,255,255,0.5); }
+  .btn-gold:disabled { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.35); box-shadow: none; cursor: not-allowed; }
+
+  .no-spin::-webkit-outer-spin-button,
+  .no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .no-spin { -moz-appearance: textfield; }
+
+  .header-bar {
+    background: rgba(1, 6, 15, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .header-bar::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 8%; right: 8%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(6,182,212,0.55), rgba(251,191,36,0.45), transparent);
+  }
+
+  input[type=checkbox] { accent-color: #fbbf24; }
+</style>
+</head>
+<body class="bg-cosmic min-h-screen antialiased">
+
+  <header class="sticky top-0 z-30 header-bar">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105"
+             style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.4);">
+          <span class="text-ink-900 font-black text-base">E</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="font-black tracking-tight text-white text-lg leading-none">Engin<span style="background:linear-gradient(180deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,0.35));">8</span></div>
+          <div class="hidden sm:block text-[9.5px] font-bold tracking-[0.25em] text-white/45 uppercase mt-1">Creative · Engineered</div>
+        </div>
+      </a>
+      <ol class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full text-ink-900 font-black flex items-center justify-center"
+                style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 14px rgba(251,191,36,0.4);">1</span>
+          <span class="font-bold text-white uppercase tracking-wider text-[11px] hidden sm:inline">Services</span>
+        </li>
+        <li class="w-6 sm:w-10 h-px bg-white/15"></li>
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-white/5 text-white/35 font-bold flex items-center justify-center border border-white/10">2</span>
+          <span class="text-white/35 uppercase tracking-wider text-[11px] hidden sm:inline">Payment</span>
+        </li>
+        <li class="w-6 sm:w-10 h-px bg-white/15"></li>
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-white/5 text-white/35 font-bold flex items-center justify-center border border-white/10">3</span>
+          <span class="text-white/35 uppercase tracking-wider text-[11px] hidden sm:inline">Booking</span>
+        </li>
+      </ol>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-6 pt-12 pb-2">
+    <div class="eyebrow text-teal-400 mb-4">Step 01 — Build Your Package</div>
+    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase leading-tight">
+      Build your <span style="background:linear-gradient(180deg,#fde68a,#fbbf24 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 40px rgba(251,191,36,0.25));">creative package</span>
+    </h1>
+    <p class="mt-3 text-white/55 text-base max-w-2xl">Choose your services, complete a short contact form, then pay securely.</p>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-6 pt-8 pb-20 grid lg:grid-cols-5 gap-6 lg:gap-8">
+
+    <!-- Step 1: contact form -->
+    <section class="lg:col-span-2 glass rounded-2xl p-7 h-fit lg:sticky lg:top-24">
+      <div class="eyebrow text-teal-400 mb-3">Step 01 · Your details</div>
+      <h2 class="text-xl font-black text-white uppercase tracking-tight mb-2">Contact form</h2>
+      <p class="text-sm text-white/55 mb-6 leading-relaxed">
+        A quick contact form — opens in a side panel so you can keep the cart visible while you fill it in.
+      </p>
+
+      <button id="open-form-btn"
+              class="btn-gold group w-full rounded-xl px-4 py-3.5 flex items-center justify-center gap-2">
+        Open contact form
+        <span class="transition-transform group-hover:translate-x-0.5">→</span>
+      </button>
+
+      <div id="submitted-label" class="mt-5 flex items-start gap-3 text-sm text-white/45 cursor-not-allowed"
+           title="Submit the form in the side panel to enable this">
+        <input id="submitted" type="checkbox" disabled
+               class="mt-0.5 w-4 h-4 rounded border-white/20 cursor-not-allowed" />
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span>I've submitted the form</span>
+            <span id="submitted-verified" class="hidden inline-flex items-center gap-1 text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
+              ✓ Verified by Zoho
+            </span>
+          </div>
+          <p id="submitted-hint" class="mt-0.5 text-xs text-white/35">
+            Unlocks automatically when you finish submitting.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-7 pt-5 border-t border-white/10 space-y-2.5 text-sm">
+        <div class="flex justify-between text-white/55">
+          <span>Bundled subtotal</span><span id="bundle-total" class="font-semibold text-white">$0.00</span>
+        </div>
+        <div class="flex justify-between text-white/55">
+          <span>Separate payments</span><span id="separate-total" class="font-semibold text-white">$0.00</span>
+        </div>
+        <div id="subscription-row" class="hidden justify-between text-white/55">
+          <span>Monthly subscription</span>
+          <span class="font-semibold text-white"><span id="subscription-total">$0.00</span><span class="text-xs text-white/40 font-normal">/mo</span></span>
+        </div>
+        <div class="flex justify-between pt-3 mt-2 border-t border-white/10">
+          <span class="font-bold text-base text-white uppercase tracking-wider text-[13px]">Due today</span>
+          <span id="grand-total" class="font-black text-lg text-gold-400">$0.00</span>
+        </div>
+      </div>
+
+      <details class="mt-6 text-xs">
+        <summary class="cursor-pointer text-white/45 hover:text-teal-400 select-none transition">
+          Need a custom price?
+        </summary>
+        <p class="mt-2 pl-3 border-l-2 border-teal-500/50 text-white/45 leading-relaxed">
+          Zoho Checkout pages have fixed prices. For off-list pricing, the sales rep should
+          generate a Zoho Invoice with the custom amount and send the "Pay Now" link manually.
+        </p>
+      </details>
+
+      <button id="continue-btn"
+              class="btn-gold mt-6 w-full rounded-xl px-4 py-3.5">
+        Continue to payment →
+      </button>
+      <p id="error" class="text-rose-400 text-sm mt-3 hidden"></p>
+      <p id="hint" class="text-xs text-white/40 mt-3 text-center">
+        Add at least one item and confirm the form is submitted.
+      </p>
+    </section>
+
+    <!-- Step 2: services / cart -->
+    <section class="lg:col-span-3 glass rounded-2xl p-7 h-fit">
+      <div class="eyebrow text-teal-400 mb-3">Step 02 · Choose services</div>
+      <h2 class="text-xl font-black text-white uppercase tracking-tight mb-2">Services & add-ons</h2>
+      <p class="text-sm text-white/55 mb-6 leading-relaxed">
+        Pick a listing-volume tier per product, adjust quantities, or split items into separate payments.
+      </p>
+
+      <div id="cart" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <div class="mt-10 pt-7 border-t border-white/10">
+        <div class="eyebrow text-gold-400 mb-3">Recurring · Subscription bundles</div>
+        <h3 class="text-lg font-black text-white uppercase tracking-tight mb-2">Creative subscriptions</h3>
+        <p class="text-sm text-white/55 mb-5 leading-relaxed">
+          Recurring monthly creative — pick at most one. Includes hour rollover and a discounted overage rate for extra work beyond the bundle.
+        </p>
+        <div id="subscriptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-out contact form panel -->
+  <div id="form-modal" class="hidden fixed inset-0 z-50">
+    <div id="form-backdrop"
+         class="absolute inset-0 bg-ink-950/70 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+    <div id="form-panel"
+         class="absolute inset-y-0 right-0 w-full max-w-lg bg-ink-900 shadow-2xl flex flex-col translate-x-full transition-transform duration-300 ease-out border-l border-white/10">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-md text-ink-900 font-black text-xs flex items-center justify-center"
+               style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);">1</div>
+          <div class="font-bold text-sm text-white uppercase tracking-wider">Contact form</div>
+        </div>
+        <button id="form-close" aria-label="Close"
+                class="text-white/45 hover:text-white text-2xl leading-none w-8 h-8 rounded-lg hover:bg-white/10 transition flex items-center justify-center">&times;</button>
+      </div>
+      <iframe id="zoho-iframe"
+              src="about:blank"
+              title="Contact form"
+              class="flex-1 w-full border-0 bg-white"
+              allow="clipboard-write"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.CHECKOUT_CONFIG;
+
+    // Side-panel form controls
+    const formModal = document.getElementById('form-modal');
+    const formBackdrop = document.getElementById('form-backdrop');
+    const formPanel = document.getElementById('form-panel');
+    const formFrame = document.getElementById('zoho-iframe');
+
+    function openForm() {
+      // Lazy-load the iframe src so we only hit Zoho when the panel actually opens.
+      if (formFrame.src === 'about:blank' || !formFrame.src) {
+        formFrame.src = cfg.zohoFormsUrl;
+      }
+      formModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      void formPanel.offsetWidth;
+      formPanel.classList.remove('translate-x-full');
+      formBackdrop.classList.remove('opacity-0');
+    }
+
+    function closeForm() {
+      formPanel.classList.add('translate-x-full');
+      formBackdrop.classList.add('opacity-0');
+      setTimeout(() => {
+        formModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 300);
+    }
+
+    document.getElementById('open-form-btn').addEventListener('click', openForm);
+    document.getElementById('form-close').addEventListener('click', closeForm);
+    formBackdrop.addEventListener('click', closeForm);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !formModal.classList.contains('hidden')) closeForm();
+    });
+
+    // Cart state — each item carries its own tier, so the customer can mix tiers
+    // across products (e.g. Bronze for some SKUs at one volume, A+ at another).
+    const cart = cfg.products.map(p => ({ ...p, quantity: 0, separate: false, tier: cfg.defaultTier }));
+    const cartEl = document.getElementById('cart');
+
+    // Subscription state — exclusive: customer picks at most ONE bundle.
+    const subscriptions = (cfg.subscriptions || []);
+    const subscriptionsEl = document.getElementById('subscriptions');
+    let selectedSubscription = null; // sku string or null
+    function selectedSubObj() {
+      return subscriptions.find(s => s.sku === selectedSubscription) || null;
+    }
+
+    function priceFor(item)      { return item.pricing[item.tier].price; }
+    function paymentUrlFor(item) { return item.pricing[item.tier].paymentUrl; }
+
+    // Category-tinted gradient for products without an image URL.
+    function accentFor(sku) {
+      if (sku.startsWith('listing_optimization')) return 'from-teal-500 to-cyan-600';
+      if (sku.startsWith('product_page'))         return 'from-cyan-500 to-teal-600';
+      if (sku.startsWith('a_plus'))               return 'from-gold-400 to-gold-500';
+      if (sku.startsWith('storefront'))           return 'from-amber-500 to-orange-500';
+      if (sku.includes('video'))                  return 'from-orange-500 to-gold-500';
+      if (sku === 'listing_translation')          return 'from-teal-400 to-cyan-500';
+      if (sku === 'account_setup')                return 'from-emerald-500 to-teal-500';
+      return 'from-slate-600 to-slate-700';
+    }
+    const submittedEl = document.getElementById('submitted');
+    const submittedLabel = document.getElementById('submitted-label');
+    const submittedVerified = document.getElementById('submitted-verified');
+    const continueBtn = document.getElementById('continue-btn');
+    const errEl = document.getElementById('error');
+    const fmt = n => `$${n.toFixed(2)}`;
+
+    const submittedHint = document.getElementById('submitted-hint');
+
+    function unlockSubmittedCheckbox() {
+      submittedEl.disabled = false;
+      submittedEl.classList.remove('cursor-not-allowed');
+      submittedLabel.classList.remove('text-white/45', 'cursor-not-allowed');
+      submittedLabel.classList.add('text-white/80', 'cursor-pointer');
+      submittedLabel.removeAttribute('title');
+      submittedHint.classList.add('hidden');
+    }
+
+    // ---- Auto-verify form submission via iframe navigation ----------------
+    // Zoho's default thank-you page lives on zohopublic.com (cross-origin),
+    // so we can't read its URL or receive a postMessage from it. Instead we
+    // count `load` events on the iframe: first = form displayed, second =
+    // Zoho navigated to the thank-you page after a successful submit.
+    let formIframeLoadCount = 0;
+    formFrame.addEventListener('load', () => {
+      if (!formFrame.src || formFrame.src === 'about:blank') return;
+      formIframeLoadCount++;
+      if (formIframeLoadCount >= 2) markFormVerified();
+    });
+
+    function markFormVerified() {
+      unlockSubmittedCheckbox();
+      submittedEl.checked = true;
+      submittedVerified.classList.remove('hidden');
+      sessionStorage.setItem('formVerified', 'true');
+      updateContinueState();
+      if (!formModal.classList.contains('hidden')) {
+        setTimeout(closeForm, 900);
+      }
+    }
+
+    if (sessionStorage.getItem('formVerified') === 'true') {
+      markFormVerified();
+    }
+
+    function render() {
+      cartEl.innerHTML = cart.map((item, idx) => {
+        const selected = item.quantity > 0;
+        const cardClasses = selected
+          ? 'border-teal-500/50 bg-teal-500/[0.08] ring-1 ring-teal-500/20 shadow-[0_0_30px_rgba(6,182,212,0.15)]'
+          : 'border-white/10 bg-white/[0.03] hover:border-teal-500/40 hover:bg-teal-500/[0.04]';
+        const imageBlock = item.image
+          ? `<img src="${item.image}" alt="${item.name}"
+                  class="w-full aspect-[16/9] object-cover rounded-lg mb-3 border border-white/10" />`
+          : `<div class="w-full aspect-[16/9] rounded-lg mb-3 bg-gradient-to-br ${accentFor(item.sku)} flex items-center justify-center shadow-inner relative overflow-hidden">
+               <span class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.3),transparent_60%)]"></span>
+               <span class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)]" style="background-size:14px 14px"></span>
+               <span class="relative text-4xl font-black text-white/95 tracking-tight drop-shadow">${item.name[0]}</span>
+             </div>`;
+        return `
+          <div class="rounded-xl border ${cardClasses} p-4 transition-all">
+            ${imageBlock}
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="min-w-0">
+                <div class="font-bold text-white leading-tight">${item.name}</div>
+                <div class="text-xs text-white/45 mt-1">$${priceFor(item).toFixed(2)} per unit</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-black ${selected ? 'text-gold-400' : 'text-white'}">${fmt(priceFor(item) * item.quantity)}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1 p-1 bg-black/30 border border-white/5 rounded-xl mb-3">
+              ${cfg.tiers.map(t => `
+                <button data-idx="${idx}" data-field="tier" data-tier="${t}"
+                  class="rounded-lg px-1.5 py-1.5 text-[11px] font-bold transition leading-tight ${
+                    item.tier === t
+                      ? 'bg-teal-500/15 text-teal-400 ring-1 ring-teal-500/40 shadow-[0_0_12px_rgba(6,182,212,0.25)]'
+                      : 'text-white/55 hover:text-white'
+                  }">
+                  ${t}<span class="block text-[9px] font-medium opacity-70">listings</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="inline-flex items-center bg-black/30 border border-white/5 rounded-xl p-1">
+                <button data-idx="${idx}" data-field="dec"
+                  class="w-8 h-8 rounded-lg hover:bg-white/10 text-white/80 font-bold text-lg leading-none transition flex items-center justify-center">−</button>
+                <input type="number" min="0" value="${item.quantity}" data-idx="${idx}" data-field="quantity"
+                       class="no-spin w-12 text-center bg-transparent border-0 font-bold text-white focus:outline-none focus:ring-0" />
+                <button data-idx="${idx}" data-field="inc"
+                  class="w-8 h-8 rounded-lg hover:bg-white/10 text-white/80 font-bold text-lg leading-none transition flex items-center justify-center">+</button>
+              </div>
+              <label class="text-xs flex items-center gap-2 select-none whitespace-nowrap cursor-pointer">
+                <input type="checkbox" data-idx="${idx}" data-field="separate" ${item.separate ? 'checked' : ''}
+                       class="w-4 h-4 rounded border-white/20 cursor-pointer" />
+                <span class="font-semibold text-white/60">Separate payment</span>
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderSubscriptions();
+
+      const bundled  = cart.filter(i => !i.separate).reduce((s, i) => s + priceFor(i) * i.quantity, 0);
+      const separate = cart.filter(i =>  i.separate).reduce((s, i) => s + priceFor(i) * i.quantity, 0);
+      const sub      = selectedSubObj();
+      const subMonthly = sub ? sub.monthlyRate : 0;
+
+      document.getElementById('bundle-total').textContent   = fmt(bundled);
+      document.getElementById('separate-total').textContent = fmt(separate);
+      document.getElementById('subscription-total').textContent = fmt(subMonthly);
+      document.getElementById('subscription-row').classList.toggle('hidden', !sub);
+      document.getElementById('subscription-row').classList.toggle('flex', !!sub);
+      // "Due today" = one-time charges + first month of subscription
+      document.getElementById('grand-total').textContent    = fmt(bundled + separate + subMonthly);
+
+      updateContinueState();
+    }
+
+    function renderSubscriptions() {
+      if (!subscriptions.length) return;
+      subscriptionsEl.innerHTML = subscriptions.map(s => {
+        const isSelected = selectedSubscription === s.sku;
+        const cardClasses = isSelected
+          ? 'border-gold-400/60 bg-gold-400/[0.06] ring-1 ring-gold-400/30 shadow-[0_0_30px_rgba(251,191,36,0.18)]'
+          : 'border-white/10 bg-white/[0.03] hover:border-gold-400/40 hover:bg-gold-400/[0.03]';
+        const badgeNum = s.name.match(/\d+/)?.[0] || '★';
+        return `
+          <div class="rounded-xl border ${cardClasses} p-4 transition-all flex flex-col">
+            <div class="w-full aspect-[16/9] rounded-lg mb-3 flex items-center justify-center shadow-inner relative overflow-hidden"
+                 style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%);">
+              <span class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_60%)]"></span>
+              <span class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)]" style="background-size:14px 14px"></span>
+              <span class="relative text-4xl font-black text-ink-900 tracking-tight drop-shadow">#${badgeNum}</span>
+            </div>
+            <div class="font-bold text-white leading-tight uppercase tracking-tight">${s.name}</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span class="text-2xl font-black ${isSelected ? 'text-gold-400' : 'text-white'}">$${s.monthlyRate.toLocaleString()}</span>
+              <span class="text-xs text-white/45 font-medium">/month</span>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-xs text-white/60 flex-1">
+              <li class="flex items-start gap-1.5">
+                <span class="text-gold-400 leading-none mt-[2px]">✓</span>
+                <span><span class="font-semibold text-white">${s.rollover}</span> hour rollover</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="text-gold-400 leading-none mt-[2px]">✓</span>
+                <span><span class="font-semibold text-white">$${s.overageRate}/hr</span> overage rate</span>
+              </li>
+            </ul>
+            <button data-sub-sku="${s.sku}"
+              class="mt-4 w-full text-sm font-bold rounded-lg px-3 py-2.5 transition uppercase tracking-wider text-[12px] ${isSelected
+                ? 'btn-gold'
+                : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'}">
+              ${isSelected ? '✓ Selected' : 'Select bundle'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    subscriptionsEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-sub-sku]');
+      if (!btn) return;
+      const sku = btn.dataset.subSku;
+      // Toggle exclusive: clicking the selected one deselects; clicking another switches.
+      selectedSubscription = (selectedSubscription === sku) ? null : sku;
+      render();
+    });
+
+    function updateContinueState() {
+      const hasItems = cart.some(i => i.quantity > 0) || !!selectedSubscription;
+      continueBtn.disabled = !(hasItems && submittedEl.checked);
+    }
+
+    cartEl.addEventListener('input', e => {
+      const idx = +e.target.dataset.idx, field = e.target.dataset.field;
+      if (idx === undefined || !field) return;
+      if (field === 'quantity') cart[idx].quantity = Math.max(0, parseInt(e.target.value || '0', 10));
+      if (field === 'separate') cart[idx].separate = e.target.checked;
+      render();
+    });
+
+    cartEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-idx]');
+      if (!btn) return;
+      const idx = +btn.dataset.idx, field = btn.dataset.field;
+      if (Number.isNaN(idx)) return;
+      if (field === 'inc') cart[idx].quantity++;
+      else if (field === 'dec') cart[idx].quantity = Math.max(0, cart[idx].quantity - 1);
+      else if (field === 'tier' && btn.dataset.tier) cart[idx].tier = btn.dataset.tier;
+      else return;
+      render();
+    });
+
+    submittedEl.addEventListener('change', updateContinueState);
+
+    continueBtn.addEventListener('click', () => {
+      errEl.classList.add('hidden');
+      const picked = cart.filter(i => i.quantity > 0);
+      const sub = selectedSubObj();
+      if (!picked.length && !sub) {
+        errEl.textContent = 'Add at least one service or pick a subscription bundle.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!submittedEl.checked) {
+        errEl.textContent = 'Please confirm you submitted the contact form first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const items = picked.map(i => ({
+        sku: i.sku,
+        name: i.name,
+        quantity: i.quantity,
+        separate: i.separate,
+        tier: i.tier,
+        price: priceFor(i),
+        paymentUrl: paymentUrlFor(i),
+      }));
+      // Subscription rides along as a separate-payment line so it gets its
+      // own Zoho Checkout page (recurring billing setup lives on Zoho's side).
+      if (sub) {
+        items.push({
+          sku: sub.sku,
+          name: `${sub.name} — monthly subscription`,
+          quantity: 1,
+          separate: true,
+          price: sub.monthlyRate,
+          paymentUrl: sub.paymentUrl || '',
+          subscription: true,
+        });
+      }
+      sessionStorage.setItem('checkout', JSON.stringify({ items }));
+      sessionStorage.setItem('formSubmitted', 'true');
+      sessionStorage.removeItem('paid');
+      sessionStorage.removeItem('opened');
+      window.location.href = 'payment.html';
+    });
+
+    render();
+  </script>
+</body>
+</html>

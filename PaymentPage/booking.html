@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Book your kickoff — Engin8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink:    { 950: '#01060f', 900: '#060f24', 850: '#07122e', 800: '#0b1a2e', 700: '#0b1c47' },
+          teal:   { 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2' },
+          gold:   { 200: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<script src="config.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: #01060f;
+    color: #f1f5f9;
+  }
+  ::selection { background: rgba(251,191,36,0.32); color: #fff; }
+
+  .bg-cosmic {
+    background:
+      radial-gradient(ellipse 100% 70% at 50% -10%, rgba(6,182,212,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 92% 110%, rgba(251,191,36,0.12) 0%, transparent 55%),
+      linear-gradient(168deg, #060f24 0%, #0b1c47 45%, #07122e 100%);
+    position: relative;
+  }
+  .bg-cosmic::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-cosmic > * { position: relative; z-index: 1; }
+
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.32);
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+  .eyebrow::before { content: ''; display: block; width: 28px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; }
+
+  .header-bar {
+    background: rgba(1, 6, 15, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0   rgba(52,211,153,0.55); }
+    70%  { box-shadow: 0 0 0 10px rgba(52,211,153,0);   }
+    100% { box-shadow: 0 0 0 0   rgba(52,211,153,0);    }
+  }
+</style>
+</head>
+<body class="bg-cosmic min-h-screen antialiased">
+
+  <header class="sticky top-0 z-30 header-bar">
+    <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center"
+             style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.4);">
+          <span class="text-ink-900 font-black text-base">E</span>
+        </div>
+        <div class="font-black tracking-tight text-white text-lg">Engin<span style="background:linear-gradient(180deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,0.35));">8</span></div>
+      </div>
+      <ol class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full text-ink-900 font-black flex items-center justify-center"
+                style="background: linear-gradient(135deg, #34d399, #10b981); box-shadow: 0 4px 14px rgba(16,185,129,0.4);">✓</span>
+          <span class="text-white/50 uppercase tracking-wider text-[11px] hidden sm:inline">Services</span>
+        </li>
+        <li class="w-6 sm:w-10 h-px bg-emerald-400/40"></li>
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full text-ink-900 font-black flex items-center justify-center"
+                style="background: linear-gradient(135deg, #34d399, #10b981); box-shadow: 0 4px 14px rgba(16,185,129,0.4);">✓</span>
+          <span class="text-white/50 uppercase tracking-wider text-[11px] hidden sm:inline">Payment</span>
+        </li>
+        <li class="w-6 sm:w-10 h-px bg-emerald-400/40"></li>
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full text-ink-900 font-black flex items-center justify-center"
+                style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 14px rgba(251,191,36,0.4);">3</span>
+          <span class="font-bold text-white uppercase tracking-wider text-[11px] hidden sm:inline">Booking</span>
+        </li>
+      </ol>
+    </div>
+  </header>
+
+  <div class="max-w-4xl mx-auto px-6 pt-12 pb-2">
+    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-[11px] font-black uppercase tracking-widest mb-5">
+      <span class="pulse-dot"></span>
+      Payment received
+    </div>
+    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase leading-tight">
+      Book your <span style="background:linear-gradient(180deg,#fde68a,#fbbf24 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 40px rgba(251,191,36,0.25));">kickoff</span>
+    </h1>
+    <p class="mt-3 text-white/55 text-base max-w-2xl">One last step — pick a time that works for your project kickoff call.</p>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-6 pt-8 pb-20">
+    <section class="glass rounded-2xl p-7">
+
+      <div id="booking-fallback" class="hidden p-5 bg-gold-400/10 border border-gold-400/30 text-gold-200 rounded-xl text-sm">
+        Booking URL not set. Edit <code class="bg-gold-400/15 px-1.5 py-0.5 rounded font-mono text-xs text-gold-400">config.js</code> and fill in <code class="bg-gold-400/15 px-1.5 py-0.5 rounded font-mono text-xs text-gold-400">calendlyUrl</code>.
+      </div>
+
+      <div id="booking-frame" class="rounded-xl border border-white/10 overflow-hidden bg-white">
+        <iframe id="booking-iframe"
+                src=""
+                title="Book your kickoff"
+                width="100%"
+                height="720"
+                frameborder="0"
+                style="border:0; min-width:320px; width:100%; height:720px;"></iframe>
+      </div>
+
+      <p class="mt-5 text-sm text-white/55 text-center">
+        Trouble booking inside this page?
+        <a id="open-new-tab" href="#" target="_blank" rel="noopener"
+           class="text-teal-400 hover:text-teal-300 font-semibold">Open the scheduler in a new tab ↗</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const cfg = window.CHECKOUT_CONFIG;
+    const url = cfg.calendlyUrl;
+    if (!url || url.includes('your-org')) {
+      document.getElementById('booking-fallback').classList.remove('hidden');
+      document.getElementById('booking-frame').style.display = 'none';
+    } else {
+      document.getElementById('booking-iframe').src = url;
+      document.getElementById('open-new-tab').href = url;
+    }
+  </script>
+</body>
+</html>

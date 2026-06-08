@@ -1,0 +1,200 @@
+Engin8 Creative Services Checkout — Setup
+============================================
+
+Pure static site (HTML + CSS + JS). No build step, no backend.
+Drop this folder on any static host (Netlify, GitHub Pages, cPanel, S3).
+
+Everything you configure lives in ONE file: config.js
+-----------------------------------------------------
+
+Files in this folder:
+  index.html             Page 1 — Zoho Forms (side panel) + product cart
+  payment.html           Page 2 — Zoho Checkout pay buttons
+  payment-success.html   Post-payment page Zoho Checkout redirects to
+  booking.html           Page 3 — Calendly embed
+  config.js              <-- edit this
+  SETUP.txt              you are here
+
+
+--------------------------------------------------------------------
+STEP 1 — Zoho Forms -> Zoho CRM integration
+--------------------------------------------------------------------
+Page 1 embeds your existing Zoho Forms URL in an iframe. When a customer
+submits, we want a Contact created in Zoho CRM automatically. That's
+done with Zoho Forms' built-in CRM integration (no code).
+
+  1. Open your form in Zoho Forms.
+  2. Top menu -> "Integrations" -> "Zoho CRM" -> "Add Integration".
+  3. CRM module = "Contacts".
+  4. Map form fields -> CRM fields:
+        Form "Name"  -> Contact "First Name" / "Last Name"
+        Form "Email" -> Contact "Email"
+        Form "Phone" -> Contact "Phone"
+  5. Mode = "Push records as soon as form is submitted".
+  6. Save.
+
+That's it. Every form submission now creates a Contact in CRM.
+
+The form URL in config.js is already set to:
+  https://forms.zohopublic.com/markjoeneilsalasgm1/form/webform/formperma/Qwn0uZOO_aaZDbuCQOGl70VIvTfXcHhq6u2xkghhiyM
+
+Replace it in config.js if you ever switch forms.
+
+Thank-You Page: leave it on Zoho's default ("Display a message"). No
+redirect setup needed.
+
+The "I've submitted the form" checkbox on index.html is DISABLED until
+the side-panel iframe navigates a second time. The first navigation is
+the form itself loading; the second is Zoho's thank-you page after a
+successful submit. When that second `load` event fires, index.html
+unlocks and auto-ticks the checkbox and shows a green "✓ verified by
+Zoho" badge. State is remembered in sessionStorage (key "formVerified")
+so a page reload in the same tab doesn't make the customer redo the
+form.
+
+Caveat: if your form has multiple pages (page breaks), each "Next page"
+also fires a load event and would unlock the checkbox early. This works
+out of the box for a single-page contact form. For multi-page forms,
+revert to a redirect-based thank-you page that posts back to our origin.
+
+
+--------------------------------------------------------------------
+STEP 2 — Zoho Checkout payment pages (tiered pricing)
+--------------------------------------------------------------------
+Each product has FOUR prices, one per listing-volume tier the customer
+picks at the top of the cart (1-5, 6-20, 21-50, 50+ listings). Zoho
+Checkout pages have fixed amounts, so you need one hosted page per
+(product, tier) combination — 15 products × 4 tiers = 60 pages total.
+
+  1. Go to https://checkout.zoho.com (sign up if needed).
+  2. Connect a payment gateway (Stripe, Razorpay, 2Checkout, or PayPal).
+     Zoho doesn't process cards itself — it sits on top of a gateway.
+  3. Create one Zoho Checkout product per (sku, tier) at the price
+     from SECTION 1: PER-PROJECT CREATIVE PRICING:
+
+                                                1-5      6-20    21-50    50+
+        Listing Optimization (Bronze)           850      800      725     650
+        Listing Optimization (Silver)         1,300    1,200    1,100     975
+        Listing Optimization (Gold)           1,800    1,675    1,525   1,350
+        Child Variation (Add-On)                300      275      250     225
+        LO Image Creation (Add-On)              400      375      350     300
+        A+ Content (Standard)                   800      750      675     600
+        A+ Content (Premium)                  1,775    1,650    1,500   1,325
+        Storefront (Standard)                 1,200    1,125    1,025     900
+        Storefront (Premium)                  2,000    1,850    1,700   1,500
+        LO Video (Standard)                     500      475      425     375
+        Keyword Videos (Pack of 5)              800      750      675     600
+        Header Video (Performance)              475      450      400     350
+        PPC Video (Standard)                    400      375      350     300
+        Listing Translation (Per Language)      350      325      300     275
+        Account Setup (One-Time)              1,500    1,400    1,275   1,125
+
+  4. For each product+tier, copy the hosted "Payment Page URL".
+  5. Paste each URL into the matching
+        products[*].pricing[tier].paymentUrl
+     slot in config.js. Until a slot is set, that row at that tier shows
+     in the cart at the right price but "Pay on Zoho" is disabled with
+     a "Checkout page not configured yet" note.
+  6. In each product's settings -> "After payment", set the redirect URL
+     to payment-success.html on your domain, with the product's SKU as a
+     query param. Use the same sku you set in config.js, e.g.:
+
+        Listing Optimization (Gold) ->
+          https://YOURDOMAIN/payment-success.html?sku=listing_optimization_gold
+        A+ Content (Premium) ->
+          https://YOURDOMAIN/payment-success.html?sku=a_plus_premium
+
+     The SKU does NOT include the tier — auto-confirm matches on the SKU
+     alone, since by the time the customer reached payment.html the tier
+     is already baked into the cart line's price + paymentUrl.
+
+     When Zoho redirects there after a successful payment, the page sends
+     a postMessage / localStorage signal to payment.html, which auto-marks
+     that item as paid. No "Mark as paid" button needed in the happy path.
+
+     Origin check: payment.html only accepts the signal when it comes from
+     its own origin, so Zoho's checkout page (zohosecurepay.com) cannot
+     forge it — the redirect MUST land on YOURDOMAIN for the auto-confirm
+     to fire.
+
+  Setup shortcut: rather than create all 60 pages upfront, start with
+  the most common tier (1-5) and add other tiers as customers request
+  them. Cart still works at any tier; only the "Pay on Zoho" button is
+  gated on the URL being filled in.
+
+  Custom prices: Zoho Checkout pages have fixed amounts. For off-list
+  pricing, the rep generates a Zoho Invoice and sends the "Pay Now" link.
+
+  Multi-item bundles: handled by ONE variable-amount Zoho Checkout page
+  (the "Customer decides amount" page type). The bundle total is
+  appended to the Zoho URL as a query parameter so the amount field
+  pre-fills when the customer arrives. Setup:
+
+    1. In Zoho Checkout -> Create payment page.
+    2. Amount type = "Customer decides amount" (variable / open-ended).
+    3. Set the redirect URL after payment to:
+         https://YOURDOMAIN/payment-success.html?key=bundle
+    4. Copy the hosted page URL into config.js -> bundlePaymentUrl.
+    5. Verify the URL pre-fill works:
+         - Open Zoho's hosted page in a browser.
+         - Right-click the amount input -> Inspect.
+         - Note the input's `name` attribute (e.g. "amount", "item-amount").
+         - Set config.js -> bundleAmountParam to that name.
+         - Test by adding ?<name>=100 to the URL in the address bar;
+           the field should show 100. If not, Zoho's page is ignoring
+           URL params and the customer will see the amount on our page
+           and need to type it.
+    6. Cart total is computed in JS and shown to the customer above the
+       Pay button. If the customer edits the amount on Zoho's page,
+       you'll catch the mismatch in normal Zoho reconciliation.
+
+
+--------------------------------------------------------------------
+STEP 3 — Calendly
+--------------------------------------------------------------------
+  1. Copy your Calendly event link.
+  2. Paste into config.js -> calendlyUrl.
+
+
+--------------------------------------------------------------------
+STEP 4 — Deploy
+--------------------------------------------------------------------
+Any static host works. Fastest options:
+
+  Netlify Drop:   https://app.netlify.com/drop  — drag this folder.
+  GitHub Pages:   push to a repo, enable Pages on the main branch.
+  cPanel / FTP:   upload folder contents into public_html/.
+  S3:             aws s3 sync . s3://your-bucket --acl public-read
+
+
+--------------------------------------------------------------------
+What this static version CAN'T do (and the workarounds)
+--------------------------------------------------------------------
+* No deal-stage auto-update on payment — no backend webhook.
+  Workaround: Zoho Flow / Zapier rule:
+    Trigger:  Payment received in Zoho Checkout
+    Action:   Update matching Deal stage in Zoho CRM = Closed Won
+
+* No automatic deal creation on cart submission — the iframe form
+  creates a Contact, not a Deal. Workaround: in Zoho Forms -> CRM
+  integration, also map to the "Deals" module on the same submission,
+  or use Zoho Flow to "On new Contact -> create Deal in pipeline X".
+
+* Bundle amounts are customer-typed on Zoho's variable-amount page.
+  If the customer mis-types, you'll see a mismatch in your Zoho payment
+  report. Reconcile against the cart totals shown to the customer.
+  (The Copy-amount button in the UI minimises typos.)
+
+* "Mark as paid" on Page 2 is a honor-system fallback. With the Zoho
+  redirect URL configured (Step 2.6 and the bundle redirect in STEP 2),
+  payments confirm automatically via the postMessage/localStorage signal
+  from payment-success.html — the manual button only matters if the
+  redirect fails (e.g., user closed the iframe before Zoho navigated).
+
+* Cart contents aren't sent to Zoho — only the contact form is. If
+  you need the rep to see which services the customer picked, add
+  three Yes/No checkbox fields to the Zoho form ("Listing Optimization",
+  "Premium A+", "Video") and ask customers to check them.
+
+If any of those become dealbreakers, the Node-backend version restores
+them with a real server.

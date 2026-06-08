@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Payment — Engin8</title>
+<script>
+  (function () {
+    try {
+      var data = JSON.parse(sessionStorage.getItem('checkout') || 'null');
+      var ok = data && Array.isArray(data.items) && data.items.length > 0
+            && sessionStorage.getItem('formSubmitted') === 'true';
+      if (!ok) {
+        location.replace('index.html');
+      }
+    } catch (e) {
+      location.replace('index.html');
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink:    { 950: '#01060f', 900: '#060f24', 850: '#07122e', 800: '#0b1a2e', 700: '#0b1c47' },
+          teal:   { 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2' },
+          gold:   { 200: '#fde68a', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<script src="config.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: #01060f;
+    color: #f1f5f9;
+  }
+  ::selection { background: rgba(251,191,36,0.32); color: #fff; }
+
+  .bg-cosmic {
+    background:
+      radial-gradient(ellipse 100% 70% at 50% -10%, rgba(6,182,212,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 92% 110%, rgba(251,191,36,0.12) 0%, transparent 55%),
+      linear-gradient(168deg, #060f24 0%, #0b1c47 45%, #07122e 100%);
+    position: relative;
+  }
+  .bg-cosmic::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-cosmic > * { position: relative; z-index: 1; }
+
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.32);
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+  .eyebrow::before { content: ''; display: block; width: 28px; height: 2px; border-radius: 1px; background: currentColor; opacity: .35; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #0d1844; font-weight: 800; letter-spacing: 0.02em;
+    box-shadow: 0 8px 28px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: transform .25s cubic-bezier(0.16,1,0.3,1), box-shadow .25s ease;
+  }
+  .btn-gold:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 36px rgba(251,191,36,0.5), inset 0 1px 0 rgba(255,255,255,0.5); }
+  .btn-gold:disabled { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.35); box-shadow: none; cursor: not-allowed; }
+
+  .btn-emerald {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    color: #022c1e; font-weight: 800;
+    box-shadow: 0 8px 28px rgba(16,185,129,0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: transform .25s cubic-bezier(0.16,1,0.3,1), box-shadow .25s ease;
+  }
+  .btn-emerald:hover { transform: translateY(-1px); box-shadow: 0 12px 36px rgba(16,185,129,0.55); }
+
+  .header-bar {
+    background: rgba(1, 6, 15, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  input[type=checkbox] { accent-color: #fbbf24; }
+</style>
+</head>
+<body class="bg-cosmic min-h-screen antialiased">
+
+  <header class="sticky top-0 z-30 header-bar">
+    <div class="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center"
+             style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.4);">
+          <span class="text-ink-900 font-black text-base">E</span>
+        </div>
+        <div class="font-black tracking-tight text-white text-lg">Engin<span style="background:linear-gradient(180deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,0.35));">8</span></div>
+      </div>
+      <ol class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full text-ink-900 font-black flex items-center justify-center"
+                style="background: linear-gradient(135deg, #34d399, #10b981); box-shadow: 0 4px 14px rgba(16,185,129,0.4);">✓</span>
+          <span class="text-white/50 uppercase tracking-wider text-[11px] hidden sm:inline">Services</span>
+        </li>
+        <li class="w-6 sm:w-10 h-px bg-emerald-400/40"></li>
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full text-ink-900 font-black flex items-center justify-center"
+                style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 14px rgba(251,191,36,0.4);">2</span>
+          <span class="font-bold text-white uppercase tracking-wider text-[11px] hidden sm:inline">Payment</span>
+        </li>
+        <li class="w-6 sm:w-10 h-px bg-white/15"></li>
+        <li class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-white/5 text-white/35 font-bold flex items-center justify-center border border-white/10">3</span>
+          <span class="text-white/35 uppercase tracking-wider text-[11px] hidden sm:inline">Booking</span>
+        </li>
+      </ol>
+    </div>
+  </header>
+
+  <div class="max-w-3xl mx-auto px-6 pt-12 pb-2">
+    <div class="eyebrow text-gold-400 mb-4">Step 02 — Complete Payment</div>
+    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase leading-tight">
+      Complete your <span style="background:linear-gradient(180deg,#fde68a,#fbbf24 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 40px rgba(251,191,36,0.25));">payment</span>
+    </h1>
+    <p class="mt-3 text-white/55 text-base max-w-2xl">Click each item to pay on Zoho's secure checkout. Payments confirm automatically when Zoho redirects back.</p>
+  </div>
+
+  <main class="max-w-3xl mx-auto px-6 pt-8 pb-20">
+    <section class="glass rounded-2xl p-7">
+
+      <div id="items" class="space-y-3"></div>
+
+      <div id="empty" class="hidden p-5 bg-gold-400/10 border border-gold-400/30 text-gold-200 rounded-xl text-sm">
+        No cart found. Please <a href="index.html" class="underline font-semibold text-gold-400">start from the beginning</a>.
+      </div>
+
+      <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between">
+        <div class="text-sm text-white/55 uppercase tracking-wider text-[11px] font-bold">Items paid so far</div>
+        <div class="flex items-center gap-2">
+          <div class="text-sm font-black text-white"><span id="paid-count">0</span> / <span id="total-count">0</span></div>
+          <div class="w-24 h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full transition-all" style="width: 0%; background: linear-gradient(90deg, #22d3ee, #fbbf24);"></div>
+          </div>
+        </div>
+      </div>
+
+      <a id="next-btn"
+         href="#"
+         class="hidden btn-emerald mt-6 w-full rounded-xl px-4 py-3.5 flex items-center justify-center gap-2">
+        All paid — book your kickoff →
+      </a>
+
+      <a href="index.html" class="block mt-4 text-center text-sm text-white/50 hover:text-teal-400 transition">← Back to services</a>
+    </section>
+  </main>
+
+  <!-- Slide-out Zoho checkout panel -->
+  <div id="zoho-modal" class="hidden fixed inset-0 z-50">
+    <div id="zoho-backdrop"
+         class="absolute inset-0 bg-ink-950/70 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+    <div id="zoho-panel"
+         class="absolute inset-y-0 right-0 w-full max-w-lg bg-ink-900 shadow-2xl flex flex-col translate-x-full transition-transform duration-300 ease-out border-l border-white/10">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-md text-ink-900 font-black text-xs flex items-center justify-center"
+               style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);">$</div>
+          <div class="font-bold text-sm text-white uppercase tracking-wider">Zoho secure checkout</div>
+        </div>
+        <div class="flex items-center gap-1">
+          <a id="zoho-open-tab" href="#" target="_blank" rel="noopener"
+             class="text-xs text-white/55 hover:text-teal-400 font-semibold px-2 py-1 rounded hover:bg-white/5 transition">Open in new tab ↗</a>
+          <button id="zoho-close" aria-label="Close"
+             class="text-white/45 hover:text-white text-2xl leading-none w-8 h-8 rounded-lg hover:bg-white/10 transition flex items-center justify-center">&times;</button>
+        </div>
+      </div>
+      <iframe id="zoho-frame" src="about:blank"
+              class="flex-1 w-full border-0 bg-white"
+              allow="payment *"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.CHECKOUT_CONFIG;
+    const data = JSON.parse(sessionStorage.getItem('checkout') || 'null');
+    const paid = JSON.parse(sessionStorage.getItem('paid') || '{}');
+    const opened = JSON.parse(sessionStorage.getItem('opened') || '{}');
+    let activePayKey = null;
+
+    const itemsEl = document.getElementById('items');
+    const paidCountEl = document.getElementById('paid-count');
+    const totalCountEl = document.getElementById('total-count');
+    const progressBar = document.getElementById('progress-bar');
+    const nextBtn = document.getElementById('next-btn');
+
+    // Append the bundle total as a URL parameter so Zoho's variable-amount
+    // page can pre-fill the field. The param name is configurable in
+    // config.js (cfg.bundleAmountParam) since Zoho uses different names
+    // across page types.
+    function buildBundleUrl(baseUrl, total) {
+      if (!baseUrl) return '';
+      const param = cfg.bundleAmountParam || 'amount';
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      return `${baseUrl}${sep}${encodeURIComponent(param)}=${encodeURIComponent(total.toFixed(2))}`;
+    }
+
+    if (!data) {
+      document.getElementById('empty').classList.remove('hidden');
+    } else {
+      render();
+    }
+
+    function render() {
+      const { items } = data;
+      const groups = [];
+      const bundle = items.filter(i => !i.separate);
+      const separates = items.filter(i => i.separate);
+
+      if (bundle.length) {
+        const bundleTotal = bundle.reduce((s, i) => s + i.price * i.quantity, 0);
+        groups.push({
+          label: 'Bundled items',
+          items: bundle,
+          total: bundleTotal,
+          url: buildBundleUrl(cfg.bundlePaymentUrl, bundleTotal),
+          isBundle: true,
+          key: 'bundle',
+          note: bundle.length > 1
+            ? `Includes: ${bundle.map(i => `${i.quantity}× ${i.name}`).join(', ')}`
+            : `${bundle[0].quantity}× ${bundle[0].name}`,
+        });
+      }
+      for (const i of separates) {
+        groups.push({
+          label: i.name,
+          items: [i],
+          total: i.price * i.quantity,
+          url: i.paymentUrl,
+          key: `sep-${i.sku}`,
+          note: `${i.quantity}× ${i.name}`,
+        });
+      }
+
+      totalCountEl.textContent = groups.length;
+      itemsEl.innerHTML = groups.map(g => {
+        const isPaid = paid[g.key];
+        const hasUrl = !!g.url;
+        const wrapperClasses = isPaid
+          ? 'border-emerald-400/50 bg-emerald-400/[0.07] ring-1 ring-emerald-400/20 shadow-[0_0_30px_rgba(16,185,129,0.18)]'
+          : 'border-white/10 bg-white/[0.03] hover:border-teal-500/40 hover:bg-teal-500/[0.04]';
+        const totalStr = g.total.toFixed(2);
+        return `
+          <div class="rounded-xl border ${wrapperClasses} p-5 transition-all">
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <div class="font-bold text-white uppercase tracking-tight">${g.label}</div>
+                  ${isPaid ? '<span class="inline-flex items-center gap-1 text-emerald-300 bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">✓ Paid</span>' : ''}
+                </div>
+                <div class="text-xs text-white/45 mt-1 leading-relaxed">${g.note}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-lg font-black ${isPaid ? 'text-emerald-300' : 'text-gold-400'}">$${totalStr}</div>
+              </div>
+            </div>
+            ${!hasUrl ? `
+              <div class="mt-3 text-xs text-gold-200 bg-gold-400/10 border border-gold-400/30 rounded-lg px-3 py-2">
+                ${g.isBundle ? 'Bundle payment URL not configured — set <code class="font-mono text-gold-400">bundlePaymentUrl</code> in config.js.' : 'Checkout page not configured yet — contact us to complete payment for this item.'}
+              </div>` : ''}
+            ${g.isBundle && hasUrl ? `
+              <div class="mt-3 p-4 rounded-xl border border-teal-500/25 bg-teal-500/[0.06]">
+                <div class="text-[10px] uppercase tracking-[0.2em] font-black text-teal-400 mb-1">Amount due — pre-filled on Zoho</div>
+                <div class="text-3xl font-black text-white tabular-nums">$${totalStr}</div>
+                <div class="text-[11px] text-white/50 mt-2 leading-relaxed">
+                  If the amount field on Zoho is blank, type the value above. After paying, click <span class="font-bold text-white/80">Mark as paid</span> below.
+                </div>
+              </div>` : ''}
+            <div class="mt-4 flex gap-2">
+              <button data-pay-url="${g.url || ''}" data-pay-key="${g.key}" ${!hasUrl ? 'disabled' : ''}
+                 class="flex-1 text-center text-sm font-black rounded-lg px-3 py-2.5 transition uppercase tracking-wider text-[12px] ${hasUrl
+                   ? 'btn-gold'
+                   : 'bg-white/5 text-white/35 cursor-not-allowed border border-white/10'}">
+                ${isPaid ? 'Pay again' : 'Pay on Zoho →'}
+              </button>
+              <button data-paid="${g.key}" ${!opened[g.key] && !isPaid ? 'disabled' : ''}
+                 title="${!opened[g.key] && !isPaid ? 'Open the Zoho checkout first' : ''}"
+                 class="text-sm font-bold rounded-lg px-3 py-2.5 border transition uppercase tracking-wider text-[12px] ${isPaid
+                   ? 'border-emerald-400/50 text-emerald-300 bg-emerald-400/10 hover:bg-emerald-400/15'
+                   : !opened[g.key]
+                     ? 'border-white/10 text-white/30 bg-white/[0.02] cursor-not-allowed'
+                     : 'border-white/15 text-white/75 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/30'}">
+                ${isPaid ? '✓ Marked paid' : 'Mark as paid'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const paidCount = Object.values(paid).filter(Boolean).length;
+      paidCountEl.textContent = paidCount;
+      const pct = groups.length ? Math.round((paidCount / groups.length) * 100) : 0;
+      progressBar.style.width = pct + '%';
+
+      if (groups.length && groups.every(g => paid[g.key])) {
+        nextBtn.classList.remove('hidden');
+        nextBtn.href = 'booking.html';
+      } else {
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    itemsEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-pay-url], [data-paid]');
+      if (!btn || btn.disabled) return;
+      const payUrl = btn.dataset.payUrl;
+      const payKey = btn.dataset.payKey;
+      if (payUrl) {
+        opened[payKey] = true;
+        sessionStorage.setItem('opened', JSON.stringify(opened));
+        openZohoPopup(payUrl, payKey);
+        return;
+      }
+      const key = btn.dataset.paid;
+      if (!key) return;
+      if (!paid[key]) {
+        if (!opened[key]) {
+          alert('Please open the Zoho checkout for this item first.');
+          return;
+        }
+        const ok = confirm(
+          'Confirm: did your Zoho payment complete successfully?\n\n' +
+          'Only click OK if you saw a "Payment successful" confirmation on Zoho. ' +
+          'Marking unpaid items as paid will block your kickoff booking.'
+        );
+        if (!ok) return;
+      }
+      paid[key] = !paid[key];
+      sessionStorage.setItem('paid', JSON.stringify(paid));
+      render();
+    });
+
+    const modal = document.getElementById('zoho-modal');
+    const backdrop = document.getElementById('zoho-backdrop');
+    const panel = document.getElementById('zoho-panel');
+    const frame = document.getElementById('zoho-frame');
+    const openTab = document.getElementById('zoho-open-tab');
+
+    function openZohoPopup(url, key) {
+      activePayKey = key || null;
+      frame.src = url;
+      openTab.href = url;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      void panel.offsetWidth;
+      panel.classList.remove('translate-x-full');
+      backdrop.classList.remove('opacity-0');
+      render();
+    }
+
+    function closeZohoPopup() {
+      panel.classList.add('translate-x-full');
+      backdrop.classList.add('opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        frame.src = 'about:blank';
+        document.body.style.overflow = '';
+      }, 300);
+    }
+
+    document.getElementById('zoho-close').addEventListener('click', closeZohoPopup);
+    backdrop.addEventListener('click', closeZohoPopup);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeZohoPopup(); });
+
+    // -------------------------------------------------------------------------
+    // Auto-confirm payments via the Zoho redirect-URL trick.
+    //
+    // payment-success.html sends two signals: window.postMessage (when it loads
+    // inside our iframe / opened tab) and a localStorage write (cross-tab).
+    // We treat a signal as legitimate only if:
+    //   1. The postMessage came from our own origin — Zoho's checkout page
+    //      cannot forge this because its origin is zohosecurepay.com. The
+    //      message only arrives once Zoho has redirected the iframe to our
+    //      payment-success.html, which only happens after successful payment.
+    //   2. The item it references was actually opened in this session.
+    // -------------------------------------------------------------------------
+    window.addEventListener('message', e => {
+      if (e.origin !== window.location.origin) return;
+      handlePaidSignal(e.data);
+    });
+    window.addEventListener('storage', e => {
+      if (e.key !== 'zoho-paid-signal' || !e.newValue) return;
+      try { handlePaidSignal(JSON.parse(e.newValue)); } catch (_) {}
+    });
+
+    function handlePaidSignal(msg) {
+      if (!msg || msg.type !== 'zoho-paid') return;
+      const key = resolveGroupKey(msg);
+      if (!key) return;
+      if (!opened[key]) return;
+      if (paid[key]) return;
+      paid[key] = true;
+      sessionStorage.setItem('paid', JSON.stringify(paid));
+      render();
+      if (activePayKey === key && !modal.classList.contains('hidden')) {
+        setTimeout(closeZohoPopup, 900);
+      }
+    }
+
+    function resolveGroupKey(msg) {
+      if (msg.key) return msg.key;
+      if (!msg.sku || !data) return '';
+      const item = data.items.find(i => i.sku === msg.sku);
+      if (!item) return '';
+      return item.separate ? `sep-${item.sku}` : 'bundle';
+    }
+  </script>
+</body>
+</html>
